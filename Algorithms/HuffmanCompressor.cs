@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Compression_RAR.Algorithms
+namespace Compresion_RAR.Algorithms
 {
     public class HuffmanCompressor
     {

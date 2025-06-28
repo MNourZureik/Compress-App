@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Compression_RAR.Algorithms
+namespace Compresion_RAR.Algorithms
 {
     public class HuffmanNode : IComparable<HuffmanNode>
     {

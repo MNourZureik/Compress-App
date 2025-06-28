@@ -1,22 +1,26 @@
-﻿using Compresion_RAR.Algorithms.Pre_processing;
-using System.Windows;
+﻿using System.Windows;
 
 namespace Compresion_RAR
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         public MainWindow()
         {
             InitializeComponent();
+        }
 
-            // Example: Compress a file
-            TextFile _text = new TextFile();
-            _text.Compress("D://text.txt" , "D://text.huff");
+        private void FileSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            FileSectionWindow fileWindow = new FileSectionWindow();
+            fileWindow.Owner = this;
+            fileWindow.Show();
+        }
 
-            _text.DeCompress("D://text.huff", "D://decompressed.txt");
+        private void FolderSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            FolderSectionWindow folderWindow = new FolderSectionWindow();
+            folderWindow.Owner = this;
+            folderWindow.Show();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Compression_RAR.Algorithms;
+﻿using Compresion_RAR.Algorithms;
 using System;
 using System.Collections.Generic;
 using System.IO;
