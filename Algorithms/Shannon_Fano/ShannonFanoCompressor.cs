@@ -23,56 +23,62 @@ namespace Compresion_RAR.Algorithms.ShannoFano
                 throw new ArgumentException("Input data is empty.", nameof(inputData));
             ct.ThrowIfCancellationRequested();
             await pw.WaitIfPausedAsync();
-            var freq = new ConcurrentDictionary<byte, int>();
-            Parallel.ForEach(
+            ConcurrentDictionary<byte, int> freq = new ConcurrentDictionary<byte, int>();
+            _ = Parallel.ForEach(
                 source: Partitioner.Create(0, inputData.Length),
                 body: async range =>
                 {
-                    var local = new Dictionary<byte, int>();
+                    Dictionary<byte, int> local = new Dictionary<byte, int>();
                     for (int i = range.Item1; i < range.Item2; i++)
                     {
                         ct.ThrowIfCancellationRequested();
                         await pw.WaitIfPausedAsync();
                         byte b = inputData[i];
-                        if (local.ContainsKey(b)) local[b]++;
-                        else local[b] = 1;
+                        if (local.ContainsKey(b))
+                        {
+                            local[b]++;
+                        }
+                        else
+                        {
+                            local[b] = 1;
+                        }
                     }
-                    foreach (var kvp in local)
+                    foreach (KeyValuePair<byte, int> kvp in local)
                     {
                         ct.ThrowIfCancellationRequested();
                         await pw.WaitIfPausedAsync();
-                        freq.AddOrUpdate(kvp.Key, kvp.Value, (_, old) => old + kvp.Value);
+                        _ = freq.AddOrUpdate(kvp.Key, kvp.Value, (_, old) => old + kvp.Value);
                     }
                 });
 
-            var frequencyTable = freq.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+            Dictionary<byte, int> frequencyTable = freq.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
-            var symbols = frequencyTable.Select(kvp => new Symbol(kvp.Key, kvp.Value)).OrderByDescending(s => s.Frequency)
+            List<Symbol> symbols = frequencyTable.Select(kvp => new Symbol(kvp.Key, kvp.Value)).OrderByDescending(s => s.Frequency)
                                         .ToList();
-            var codes = new Dictionary<byte, string>();
+            Dictionary<byte, string> codes = new Dictionary<byte, string>();
             GenerateCodes(symbols, codes, string.Empty , pw , ct);
 
             int partCount = Environment.ProcessorCount;
-            var segments = new string[partCount];
-            Parallel.For(0, partCount, async partId =>
-            {
-                ct.ThrowIfCancellationRequested();
-                await pw.WaitIfPausedAsync();
-                int start = partId * inputData.Length / partCount;
-                int end = (partId + 1) * inputData.Length / partCount;
-                var sbPart = new StringBuilder();
-                for (int i = start; i < end; i++)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    await pw.WaitIfPausedAsync();
-                    sbPart.Append(codes[inputData[i]]);
-                }
-                segments[partId] = sbPart.ToString();
-            });
-            var bitString = string.Concat(segments);
+            string[] segments = new string[partCount];
+            _ = Parallel.For(0, partCount, async partId =>
+              {
+                  ct.ThrowIfCancellationRequested();
+                  await pw.WaitIfPausedAsync();
+                  int start = partId * inputData.Length / partCount;
+                  int end = (partId + 1) * inputData.Length / partCount;
+                  var sbPart = new StringBuilder();
+                  for (int i = start; i < end; i++)
+                  {
+                      ct.ThrowIfCancellationRequested();
+                      await pw.WaitIfPausedAsync();
+                      _ = sbPart.Append(codes[inputData[i]]);
+                  }
+                  segments[partId] = sbPart.ToString();
+              });
+            string bitString = string.Concat(segments);
 
-            using (var outFs = File.Create(outputFilePath))
-            using (var writer = new BinaryWriter(outFs, Encoding.UTF8))
+            using (FileStream outFs = File.Create(outputFilePath))
+            using (BinaryWriter writer = new BinaryWriter(outFs, Encoding.UTF8))
             {
                 writer.Write((byte)Algorithm.SHANNON_FANO);
                 writer.Write(frequencyTable.Count);
@@ -104,7 +110,6 @@ namespace Compresion_RAR.Algorithms.ShannoFano
             int pad;
             byte[] data;
 
-            // Step 1: Read and decode header
             using (var inFs = File.OpenRead(inputStream))
             using (var reader = new BinaryReader(inFs, Encoding.UTF8))
             {
@@ -123,9 +128,8 @@ namespace Compresion_RAR.Algorithms.ShannoFano
 
                 pad = reader.ReadInt32();
                 data = reader.ReadBytes((int)(inFs.Length - inFs.Position));
-            } // 🔒 Cleanly dispose input file reader here
+            } 
 
-            // Step 2: Rebuild codebook
             ct.ThrowIfCancellationRequested();
             await pw.WaitIfPausedAsync();
 
@@ -135,7 +139,6 @@ namespace Compresion_RAR.Algorithms.ShannoFano
             var codes = new Dictionary<byte, string>();
             GenerateCodes(symbols, codes, string.Empty, pw, ct);
 
-            // Step 3: Build decode tree
             var root = new DecodeNode();
             foreach (var kvp in codes)
             {
@@ -149,7 +152,6 @@ namespace Compresion_RAR.Algorithms.ShannoFano
                 node.Symbol = kvp.Key;
             }
 
-            // Step 4: Decode and write to file
             using (var outputStream = new FileStream(outputFilePath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 var cur = root;
@@ -169,15 +171,15 @@ namespace Compresion_RAR.Algorithms.ShannoFano
                         }
                     }
                 }
-            } // 🔒 Output file is fully closed here
+            } 
 
-            // Step 5: Adjust for padding (now it's safe)
+
             if (pad > 0)
             {
-                var fileBytes = File.ReadAllBytes(outputFilePath);
+                byte[] fileBytes = File.ReadAllBytes(outputFilePath);
                 byte[] adjustedBytes = new byte[fileBytes.Length - pad];
                 Array.Copy(fileBytes, 0, adjustedBytes, 0, adjustedBytes.Length);
-                File.WriteAllBytes(outputFilePath, adjustedBytes); // No conflict now
+                File.WriteAllBytes(outputFilePath, adjustedBytes); 
             }
 
             pw.ReportProgress(100, "Decompression complete");

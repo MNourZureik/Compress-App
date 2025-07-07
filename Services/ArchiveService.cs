@@ -47,7 +47,6 @@ namespace Compresion_RAR.Helpers
 
             using (FileStream outFs = new FileStream(archivePath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true))
             {
-                // --- Write password metadata ---
                 byte hasPassword = !string.IsNullOrEmpty(password) ? (byte)1 : (byte)0;
                 await outFs.WriteAsync(new byte[] { hasPassword }, 0, 1, ct);
 
@@ -62,12 +61,10 @@ namespace Compresion_RAR.Helpers
 
                 }
 
-                // --- Write magic and count ---
                 byte[] magicBytes = Encoding.ASCII.GetBytes(Magic);
                 await outFs.WriteAsync(magicBytes, 0, 4, ct);
                 await outFs.WriteAsync(BitConverter.GetBytes(entries.Count), 0, 4, ct);
 
-                // --- Prepare index in memory ---
                 List<(byte[] nameBytes, long offset, long length)> index = new List<(byte[] nameBytes, long offset, long length)>();
 
 
@@ -79,13 +76,12 @@ namespace Compresion_RAR.Helpers
                     byte[] nameBytes = Encoding.UTF8.GetBytes(name);
                     await outFs.WriteAsync(BitConverter.GetBytes(nameBytes.Length), 0, 4, ct);
                     await outFs.WriteAsync(nameBytes, 0, nameBytes.Length, ct);
-                    await outFs.WriteAsync(new byte[8], 0, 8, ct); // offset placeholder
-                    await outFs.WriteAsync(new byte[8], 0, 8, ct); // length placeholder
+                    await outFs.WriteAsync(new byte[8], 0, 8, ct); 
+                    await outFs.WriteAsync(new byte[8], 0, 8, ct); 
                 }
 
 
 
-                // --- Write file data and collect real offsets ---
                 List<(long offset, long length)> realOffsets = new List<(long, long)>();
 
                 foreach (var (_, tempFile, _) in entries)
@@ -107,7 +103,6 @@ namespace Compresion_RAR.Helpers
                     pw.ReportProgress(percent, $"Writing...{percent}");
                 }
 
-                // --- Seek back and write index ---
                 outFs.Seek(indexStart, SeekOrigin.Begin);
                 for (int i = 0; i < entries.Count; i++)
                 {
@@ -115,20 +110,18 @@ namespace Compresion_RAR.Helpers
 
                     await outFs.WriteAsync(BitConverter.GetBytes(nameBytes.Length), 0, 4, ct);
                     await outFs.WriteAsync(nameBytes, 0, nameBytes.Length, ct);
-                    await outFs.WriteAsync(BitConverter.GetBytes(realOffsets[i].Item1), 0, 8, ct); // offset
-                    await outFs.WriteAsync(BitConverter.GetBytes(realOffsets[i].Item2), 0, 8, ct); // length
+                    await outFs.WriteAsync(BitConverter.GetBytes(realOffsets[i].Item1), 0, 8, ct); 
+                    await outFs.WriteAsync(BitConverter.GetBytes(realOffsets[i].Item2), 0, 8, ct); 
                 }
 
             }
 
-            // --- Cleanup temp files ---
             foreach (var (_, tempFile, _) in entries)
                 File.Delete(tempFile);
 
             return GetArchiveCompressionRatio(archivePath , inputPaths);
         }
 
-        // Extract Single File from the Archive:
         public static async Task ExtractSingleFileAsync(
       string archivePath,
       string targetFileName,
@@ -144,7 +137,6 @@ namespace Compresion_RAR.Helpers
             }
             using (FileStream inFs = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true))
             {
-                // ✅ 1. Read password section
                 byte[] passwordFlag = new byte[1];
                 await inFs.ReadAsync(passwordFlag, 0, 1, ct);
                 bool requiresPassword = passwordFlag[0] == 1;
@@ -165,18 +157,15 @@ namespace Compresion_RAR.Helpers
                     }
                 }
 
-                // ✅ 2. Read magic header
                 byte[] magicBuf = new byte[4];
                 await inFs.ReadAsync(magicBuf, 0, 4, ct);
                 if (Encoding.ASCII.GetString(magicBuf) != Magic)
                     throw new InvalidDataException("Archive is not valid!");
 
-                // ✅ 3. Read file count
                 byte[] countBuf = new byte[4];
                 await inFs.ReadAsync(countBuf, 0, 4, ct);
                 int count = BitConverter.ToInt32(countBuf, 0);
 
-                // ✅ 4. Read index entries
                 List<(string name, long offset, long length)> entries = new List<(string, long, long)>();
                 for (int i = 0; i < count; i++)
                 {
@@ -198,12 +187,10 @@ namespace Compresion_RAR.Helpers
                     entries.Add((name, offset, length));
                 }
 
-                // ✅ 5. Find matching file
                 var match = entries.FirstOrDefault(e => e.name.Equals(targetFileName, StringComparison.OrdinalIgnoreCase));
                 if (string.IsNullOrEmpty(match.name))
                     throw new InvalidDataException("Target file not found in archive.");
 
-                // ✅ 6. Extract file content
                 string temp = Path.GetTempFileName();
                 try
                 {
@@ -221,7 +208,6 @@ namespace Compresion_RAR.Helpers
                         }
                     }
 
-                    // ✅ 7. Decompress to output
                     await FileService.DecompressFileAsync(temp, outputPath, pw, SelectedAlgorithm, null, ct);
                 }
                 finally
@@ -237,7 +223,6 @@ namespace Compresion_RAR.Helpers
         {
             using (FileStream inFs = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true))
             {
-                // ✅ Read password metadata and skip
                 byte[] flagBuf = new byte[1];
                 await inFs.ReadAsync(flagBuf, 0, 1, ct);
                 if (flagBuf[0] == 1)
@@ -260,8 +245,8 @@ namespace Compresion_RAR.Helpers
                     await inFs.ReadAsync(nameBuf, 0, nl, ct);
                     list.Add(Encoding.UTF8.GetString(nameBuf));
 
-                    await inFs.ReadAsync(buf, 0, 8, ct); // skip offset
-                    await inFs.ReadAsync(buf, 0, 8, ct); // skip length
+                    await inFs.ReadAsync(buf, 0, 8, ct); 
+                    await inFs.ReadAsync(buf, 0, 8, ct); 
                 }
 
                 return list;

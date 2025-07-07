@@ -170,7 +170,6 @@ namespace Compresion_RAR.Helpers
                         }
                     }
 
-                    // Prepare output path and decompress
                     string finalPath = outputPath;
                     if (!string.IsNullOrEmpty(originalExt) &&
                         !finalPath.EndsWith(originalExt, StringComparison.OrdinalIgnoreCase))

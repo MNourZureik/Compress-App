@@ -197,8 +197,8 @@ namespace Compresion_RAR.Algorithms
                     writer.Write(b);
                 }
             }
-        }  
-        
+        }
+
         private static async Task<byte[]> DecompressData(byte[] compressedData, int padLength, HuffmanNode huffmanTree , ProgressWindow pw, CancellationToken ct = default)
         {
             List<byte> result = new List<byte>();

@@ -6,7 +6,7 @@ namespace Compresion_RAR.Algorithms
     public class HuffmanNode : IComparable<HuffmanNode>
     {
         public byte? Character { get; set; }
-        public int Frequency { get; set; } // Ensure this is set for all nodes
+        public int Frequency { get; set; }
         public HuffmanNode Left { get; set; }
         public HuffmanNode Right { get; set; }
 
