@@ -1,0 +1,200 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>libzopfli-sharp</name>
+    </assembly>
+    <members>
+        <member name="T:LibZopfliSharp.Zopfli">
+            <summary>
+            Zopfli Compression Algorithm is a new zlib (gzip, deflate) compatible compressor. This compressor takes more time (~100x slower), but compresses around 5% better than zlib and better than any other zlib-compatible compressor we have found.
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.Zopfli.compress(System.Byte[])">
+            <summary>
+            Internal convert method to convert byte array to compressed byte array
+            </summary>
+            <param name="data_in">Uncompressed data array</param>
+            <returns>Compressed data array</returns>
+        </member>
+        <member name="M:LibZopfliSharp.Zopfli.compress(System.Byte[],LibZopfliSharp.ZopfliFormat)">
+            <summary>
+            Internal convert method to convert byte array to compressed byte array
+            </summary>
+            <param name="data_in">Uncompressed data array</param>
+            <param name="type">Format type, DEFLATE, GZIP, ZLIB</param>
+            <returns>Compressed data array</returns>
+        </member>
+        <member name="M:LibZopfliSharp.Zopfli.compress(System.Byte[],LibZopfliSharp.ZopfliFormat,LibZopfliSharp.ZopfliOptions)">
+            <summary>
+            Internal convert method to convert byte array to compressed byte array
+            </summary>
+            <param name="data_in">Uncompressed data array</param>
+            <param name="type">Format type, DEFLATE, GZIP, ZLIB</param>
+            <param name="options">Compression options</param>
+            <returns>Compressed data array</returns>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNGOptions.#ctor">
+            <summary>
+            Initializes options used throughout the program with default values.
+            </summary>
+        </member>
+        <member name="T:LibZopfliSharp.Native.ZopfliPNGCompressor32">
+            <summary>
+            x86 Native Hooks
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.Native.ZopfliPNGCompressor32.ZopfliPNGExternalOptimize(System.Byte[],System.Int32,System.IntPtr@)">
+            <summary>
+            Library to recompress and optimize PNG images. Uses Zopfli as the compression backend, chooses optimal PNG color model, and tries out several PNG filter strategies.
+            </summary>
+            <param name="datain">Binary array to the PNG data</param>
+            <param name="datainsize">Size of binary data in.</param>
+            <param name="dataout">Binary array to which the result is appended</param>
+            <returns>Returns data size on success, error code otherwise.</returns>
+        </member>
+        <member name="T:LibZopfliSharp.Native.ZopfliPNGCompressor64">
+            <summary>
+            x64 Native Hooks
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.Native.ZopfliPNGCompressor64.ZopfliPNGExternalOptimize(System.Byte[],System.Int32,System.IntPtr@)">
+            <summary>
+            Library to recompress and optimize PNG images. Uses Zopfli as the compression backend, chooses optimal PNG color model, and tries out several PNG filter strategies.
+            </summary>
+            <param name="datain">Binary array to the PNG data</param>
+            <param name="datainsize">Size of binary data in.</param>
+            <param name="dataout">Binary array to which the result is appended</param>
+            <returns>Returns data size on success, error code otherwise.</returns>
+        </member>
+        <member name="T:LibZopfliSharp.NativeUtilities">
+            <summary>
+            Access to native lib from c#
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.NativeUtilities.CopyDataToUnmanagedMemory(System.Byte[])">
+            <summary>
+            Copy data from managed to unmanaged memory
+            </summary>
+            <param name="data">The data you want to copy</param>
+            <returns>Pointer to the location of the unmanaged data</returns>
+        </member>
+        <member name="M:LibZopfliSharp.NativeUtilities.GetDataFromUnmanagedMemory(System.IntPtr,System.Int32)">
+            <summary>
+            Get data from unmanaged memory back to managed memory
+            </summary>
+            <param name="source">A Pointer where the data lifes</param>
+            <param name="length">How many bytes you want to copy</param>
+            <returns></returns>
+        </member>
+        <member name="T:LibZopfliSharp.ZopfliPNG">
+            <summary>
+            Zopfli PNG Compression Extensions
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.SaveAsPNG(System.Drawing.Image,System.String)">
+            <summary>
+            Save Image as PNG, compressed with Zopfli Algorithm
+            </summary>
+            <param name="image">Image object to compress</param>
+            <param name="filename">File path to output the PNG image to</param>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.SaveAsPNG(System.Drawing.Image,System.String,LibZopfliSharp.ZopfliPNGOptions)">
+            <summary>
+            Save Image as PNG, compressed with Zopfli Algorithm
+            </summary>
+            <param name="image">Image object to compress</param>
+            <param name="filename">File path to output the PNG image to</param>
+            <param name="options">Zopfli PNG compression options</param>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.compress(System.String)">
+            <summary>
+            Compress PNG file
+            </summary>
+            <param name="pathIn">Path to input PNG file</param>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.compress(System.String,LibZopfliSharp.ZopfliPNGOptions)">
+            <summary>
+            Compress PNG file
+            </summary>
+            <param name="pathIn">Path to input PNG file</param>
+            <param name="options">Zopfli PNG compression options</param>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.compress(System.String,System.String)">
+            <summary>
+            Compress PNG file
+            </summary>
+            <param name="pathIn">Path to input PNG file</param>
+            <param name="pathOut">Output path to compressed PNG file</param>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.compress(System.String,System.String,LibZopfliSharp.ZopfliPNGOptions)">
+            <summary>
+            Compress PNG file
+            </summary>
+            <param name="pathIn">Path to input PNG file</param>
+            <param name="pathOut">Output path to compressed PNG file</param>
+            <param name="options">Zopfli PNG compression options</param>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.compress(System.Byte[])">
+            <summary>
+            Internal convert method to convert byte array to compressed byte array
+            </summary>
+            <param name="data_in">Uncompressed data array</param>
+            <returns></returns>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliPNG.compress(System.Byte[],LibZopfliSharp.ZopfliPNGOptions)">
+            <summary>
+            Internal convert method to convert byte array to compressed byte array
+            </summary>
+            <param name="data_in">Uncompressed data array</param>
+            <param name="options">Zopfli PNG compression options</param>
+            <returns></returns>
+        </member>
+        <member name="T:LibZopfliSharp.Native.ZopfliCompressor32">
+            <summary>
+            x86 Zopfli Compressor Hooks
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.Native.ZopfliCompressor32.ZopfliCompress(LibZopfliSharp.ZopfliOptions@,LibZopfliSharp.ZopfliFormat,System.Byte[],System.Int32,System.IntPtr@,System.UIntPtr@)">
+            <summary>
+            Compresses according to the given output format and appends the result to the output.
+            </summary>
+            <param name="options">Zopfli program options</param>
+            <param name="output_type">The output format to use</param>
+            <param name="data">Pointer to the data</param>
+            <param name="data_size">This is the size of the memory block pointed to by data</param>
+            <param name="data_out">Pointer to the dynamic output array to which the result is appended</param>
+            <param name="data_out_size">This is the size of the memory block pointed to by the dynamic output array size</param>
+        </member>
+        <member name="T:LibZopfliSharp.Native.ZopfliCompressor64">
+            <summary>
+            x64 Zopfli Compressor Hooks
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.Native.ZopfliCompressor64.ZopfliCompress(LibZopfliSharp.ZopfliOptions@,LibZopfliSharp.ZopfliFormat,System.Byte[],System.Int32,System.IntPtr@,System.UIntPtr@)">
+            <summary>
+            Compresses according to the given output format and appends the result to the output.
+            </summary>
+            <param name="options">Zopfli program options</param>
+            <param name="output_type">The output format to use</param>
+            <param name="data">Pointer to the data</param>
+            <param name="data_size">This is the size of the memory block pointed to by data</param>
+            <param name="data_out">Pointer to the dynamic output array to which the result is appended</param>
+            <param name="data_out_size">This is the size of the memory block pointed to by the dynamic output array size</param>
+        </member>
+        <member name="T:LibZopfliSharp.ZopfliFormat">
+            <summary>
+            Zopfli format options
+            </summary>
+        </member>
+        <member name="T:LibZopfliSharp.ZopfliOptions">
+            <summary>
+            Zopfli Options
+            </summary>
+        </member>
+        <member name="M:LibZopfliSharp.ZopfliOptions.#ctor">
+            <summary>
+            Initializes options used throughout the program with default values.
+            </summary>
+        </member>
+    </members>
+</doc>

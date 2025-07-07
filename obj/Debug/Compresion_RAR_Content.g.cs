@@ -8,6 +8,14 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("packages/opencvsharp4.runtime.win.4.11.0.20250507/runtimes/win-x86/native/opencvs" +
+    "harpextern.dll")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("packages/opencvsharp4.runtime.win.4.11.0.20250507/runtimes/win-x86/native/opencv_" +
+    "videoio_ffmpeg4110.dll")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("packages/opencvsharp4.runtime.win.4.11.0.20250507/runtimes/win-x64/native/opencvs" +
+    "harpextern.dll")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("packages/opencvsharp4.runtime.win.4.11.0.20250507/runtimes/win-x64/native/opencv_" +
+    "videoio_ffmpeg4110_64.dll")]
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("packages/accord.3.8.0/build/accord.dll.config")]
 
 
