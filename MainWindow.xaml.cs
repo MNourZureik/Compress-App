@@ -17,7 +17,7 @@ namespace Compresion_RAR
         {
             InitializeComponent();
         }
-
+        // File Section : Compress and Decompress File .
         private void FileSectionButton_Click(object sender, RoutedEventArgs e)
         {
             FileSectionWindow fileWindow = new FileSectionWindow(GetSelectedAlgorithm())
@@ -27,6 +27,7 @@ namespace Compresion_RAR
             fileWindow.Show();
         }
 
+        // Files Section : Compress Multi Files and Extract one .
         private void FilesSectionButton_Click(object sender, RoutedEventArgs e)
         {
             FilesSectionWindow fileWindow = new FilesSectionWindow(GetSelectedAlgorithm())
@@ -36,6 +37,7 @@ namespace Compresion_RAR
             fileWindow.Show();
         }
 
+        // Compress Folder .
         private async void FolderCompressionButton_Click(object sender, RoutedEventArgs e)
         {
             System.Windows.Forms.FolderBrowserDialog folderDialog = new System.Windows.Forms.FolderBrowserDialog();   
