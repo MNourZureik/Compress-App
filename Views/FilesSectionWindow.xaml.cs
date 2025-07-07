@@ -1,5 +1,5 @@
 ﻿using Compresion_RAR.Helpers;
-using Compresion_RAR.Services;
+using Compresion_RAR.Enums;
 using Compresion_RAR.Views;
 using Microsoft.Win32;
 using System;
@@ -8,16 +8,20 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.IO;
 
 namespace Compresion_RAR.Views
 {
     public partial class FilesSectionWindow : Window
     {
         public Algorithm SelectedAlgorithm { get; private set; }
+        private string _password = string.Empty;
 
-        public FilesSectionWindow(Algorithm algo)
+
+        public FilesSectionWindow(Algorithm algo , string password)
         {
             SelectedAlgorithm = algo;
+            _password = password;
             InitializeComponent();
         }
 
@@ -38,8 +42,8 @@ namespace Compresion_RAR.Views
             SaveFileDialog saveDlg = new SaveFileDialog
             {
                 Title = "Save Archive As",
-                FileName = "archive.mhar",
-                Filter = "MyArchive|*.mhar"
+                FileName = SelectedAlgorithm == Algorithm.HUFFMAN ? "archive.mhar" : "archive.msfr",
+                Filter = SelectedAlgorithm == Algorithm.HUFFMAN ? "MyArchive|*.mhar" : "MyArchive|*.msfr"
             };
             if (saveDlg.ShowDialog(this) != true)
             {
@@ -53,7 +57,7 @@ namespace Compresion_RAR.Views
             try
             {
 
-                percent = await ArchiveService.CreateMultiArchiveAsync(dlg.FileNames,saveDlg.FileName,pw, SelectedAlgorithm,progress, pw.Token);
+                percent = await ArchiveService.CreateMultiArchiveAsync(dlg.FileNames,saveDlg.FileName,pw, SelectedAlgorithm,progress, pw.Token , _password);
 
                 pw.ReportProgress(100, "Archive created!");
 
@@ -88,7 +92,7 @@ namespace Compresion_RAR.Views
             {
                 Title = "Select Archive to Open",
                 Multiselect = false,
-                Filter = "MyArchive|*.mhar"
+                Filter = SelectedAlgorithm == Algorithm.HUFFMAN ? "MyArchive|*.mhar" : "MyArchive|*.msfr"
             };
 
             if (openDlg.ShowDialog(this) != true)
@@ -138,7 +142,7 @@ namespace Compresion_RAR.Views
                 pw.StartAnimation();
                 await pw.WaitIfPausedAsync();
 
-                await ArchiveService.ExtractSingleFileAsync(archivePath,chosen,outputPath,pw, SelectedAlgorithm, pw.Token);
+                await ArchiveService.ExtractSingleFileAsync(archivePath,chosen,outputPath,pw, SelectedAlgorithm, pw.Token , _password);
 
                 await pw.WaitIfPausedAsync();
 
@@ -154,10 +158,15 @@ namespace Compresion_RAR.Views
                 _ = MessageBox.Show(this, "File Extraction Canceled!", "Warning !", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            catch (InvalidDataException ex)
+            {
+                _ = MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             catch (Exception ex)
             {
                 pw.ReportProgress(0, $"Error: {ex.Message}");
                 await Task.Delay(500);
+                Debug.WriteLine(ex.Message);
                 _ = MessageBox.Show(this, "File Extraction Error !", "Error !", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }

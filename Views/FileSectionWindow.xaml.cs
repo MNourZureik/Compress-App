@@ -1,6 +1,6 @@
 ﻿using Compresion_RAR;
 using Compresion_RAR.Helpers;
-using Compresion_RAR.Services;
+using Compresion_RAR.Enums;
 using Compresion_RAR.Views;
 using Microsoft.Win32;
 using System;
@@ -8,16 +8,20 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Diagnostics;
 
 namespace Compresion_RAR.Views
 {
     public partial class FileSectionWindow : Window
     {
         public Algorithm SelectedAlgorithm { get; private set; }
+        private string _password = string.Empty;
 
-        public FileSectionWindow(Algorithm algo)
+
+        public FileSectionWindow(Algorithm algo , string password)
         {
             SelectedAlgorithm = algo;
+            _password = password;
             InitializeComponent();
         }
 
@@ -39,8 +43,8 @@ namespace Compresion_RAR.Views
             SaveFileDialog saveDlg = new SaveFileDialog
             {
                 Title = "Save Compressed File As",
-                FileName = Path.GetFileNameWithoutExtension(inputPath) + ".huff",
-                Filter = "Huffman Files|*.huff"
+                FileName = Path.GetFileNameWithoutExtension(inputPath) + (SelectedAlgorithm == Algorithm.HUFFMAN ? ".huff" : ".shanf"),
+                Filter = SelectedAlgorithm == Algorithm.HUFFMAN ? "Huffman Files|*.huff" : "Shannon Files|*.shanf"
             };
             if (saveDlg.ShowDialog(this) != true)
             {
@@ -62,6 +66,7 @@ namespace Compresion_RAR.Views
                     outputPath,
                     pw,
                     SelectedAlgorithm,
+                    _password,
                     progress,
                     pw.Token);
 
@@ -79,7 +84,8 @@ namespace Compresion_RAR.Views
             {
                 pw.ReportProgress(0, $"Error: {ex.Message}");
                 await Task.Delay(500);
-                _ = MessageBox.Show(this, $"Compression Error", "Error !", MessageBoxButton.OK, MessageBoxImage.Error);
+                Debug.WriteLine(ex.Message);
+                _ = MessageBox.Show(this, $"Compression Error:{ex.Message}", "Error !", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -93,7 +99,7 @@ namespace Compresion_RAR.Views
             OpenFileDialog openDlg = new OpenFileDialog
             {
                 Title = "Select File to Decompress",
-                Filter = "Huffman Files|*.huff"
+                Filter = SelectedAlgorithm == Algorithm.HUFFMAN ? "Huffman Files|*.huff" : "Shannon-Fano Files|*.shanf"
             };
             if (openDlg.ShowDialog(this) != true)
             {
@@ -128,6 +134,7 @@ namespace Compresion_RAR.Views
                     outputPath,
                     pw,
                     SelectedAlgorithm,
+                    _password,
                     progress,
                     pw.Token);
 
@@ -143,11 +150,16 @@ namespace Compresion_RAR.Views
                 _ = MessageBox.Show(this,"Decompression Canceled.", "Warning ! ", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            catch (InvalidDataException ex)
+            {
+                _ = MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             catch (Exception ex)
             {
                 pw.ReportProgress(0, $"Error: {ex.Message}");
                 await Task.Delay(500);
-                _ = MessageBox.Show(this, "Decompression Error.", "Error ! ", MessageBoxButton.OK, MessageBoxImage.Error);
+                Debug.WriteLine(ex.Message);
+                _ = MessageBox.Show(this, $"Decompression Error:{ex.Message}", "Error ! ", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             finally

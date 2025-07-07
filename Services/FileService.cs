@@ -1,11 +1,15 @@
 ﻿using Compresion_RAR.Algorithms;
-using Compresion_RAR.Services;
+using Compresion_RAR.Algorithms.ShannoFano;
+using Compresion_RAR.Enums;
 using Compresion_RAR.Views;
 using System;
 using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Compresion_RAR.Helpers
 {
@@ -17,6 +21,7 @@ namespace Compresion_RAR.Helpers
             string outputPath,
             ProgressWindow pw,
             Algorithm SelectedAlgorithm,
+            string password = null,
             IProgress<int> progress = null,
             CancellationToken ct = default)
         {
@@ -31,13 +36,30 @@ namespace Compresion_RAR.Helpers
                 int extLen = extBytes.Length;
                 byte[] lenBytes = BitConverter.GetBytes(extLen);
 
+                byte[] passwordHash = null;
+                if (!string.IsNullOrEmpty(password))
+                {
+                    using (SHA256 sha256 = SHA256.Create())
+                    {
+                        passwordHash = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+                    }
+                }
                 using (FileStream outFs = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true)) { 
 
                     await outFs.WriteAsync(lenBytes, 0, lenBytes.Length, ct);
 
-                if (extLen > 0)
+                    if (extLen > 0)
                     {
                         await outFs.WriteAsync(extBytes, 0, extLen, ct);
+                    }
+
+                    byte hasPassword =  passwordHash != null ? (byte)1 : (byte)0;
+
+                    await outFs.WriteAsync(new byte[] { hasPassword }, 0, 1, ct);
+
+                    if (passwordHash != null)
+                    {
+                        await outFs.WriteAsync(passwordHash, 0, passwordHash.Length, ct);
                     }
 
                     using (FileStream tempFs = new FileStream(temp, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true))
@@ -61,6 +83,7 @@ namespace Compresion_RAR.Helpers
             string outputPath,
             ProgressWindow pw,
             Algorithm SelectedAlgorithm,
+            string password = null,
             IProgress<int> progress = null,
             CancellationToken ct = default)
         {
@@ -74,6 +97,8 @@ namespace Compresion_RAR.Helpers
                 archivePath, FileMode.Open, FileAccess.Read, FileShare.Read,
                 bufferSize: 4096, useAsync: true))
             {
+
+
                 pw.ReportProgress(5, "Reading header...");
                 progress?.Report(5);
                 await pw.WaitIfPausedAsync();
@@ -88,6 +113,30 @@ namespace Compresion_RAR.Helpers
                     byte[] extBytes = new byte[extLen];
                     _ = await inFs.ReadAsync(extBytes, 0, extLen, ct);
                     originalExt = Encoding.UTF8.GetString(extBytes);
+                }
+                // check password :
+                byte[] passwordFlag = new byte[1];
+                _ = await inFs.ReadAsync(passwordFlag, 0, 1, ct);
+                bool requiresPassword = passwordFlag[0] == 1;
+                if (requiresPassword)
+                {
+                    byte[] storedPasswordHash = new byte[32];
+                    _ = await inFs.ReadAsync(storedPasswordHash, 0, 32, ct);
+
+                    if (password == null || password.Length == 0)
+                    {
+                        throw new InvalidDataException(message: "Password Required for Decompression");
+                    }
+
+                    using (SHA256 sha256 = SHA256.Create())
+                    {
+                        byte[] hashedPassword = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+
+                        if (!hashedPassword.SequenceEqual(storedPasswordHash))
+                        {
+                            throw new InvalidDataException(message: "Incorrect Password!");
+                        }
+                    }
                 }
 
                 string temp = Path.GetTempFileName();
@@ -197,7 +246,7 @@ namespace Compresion_RAR.Helpers
                             }
                             else
                             {
-                                // TODO : add shannon Compress option.
+                                ShannonFanoCompressor.Compress(chunk , temp , pw , ct);
                             }
 
                             using (FileStream tempFs = new FileStream(
@@ -242,7 +291,7 @@ namespace Compresion_RAR.Helpers
                 }
                 else
                 {
-                    // TODO : add shannon Compress option.
+                    ShannonFanoCompressor.Decompress(compressedPath, outputPath, pw, ct);
                 }
                 progress?.Report(100);
                 pw.ReportProgress(100, "Decompression complete");

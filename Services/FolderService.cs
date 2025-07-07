@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Compresion_RAR.Algorithms;
-using Compresion_RAR.Services;
+using Compresion_RAR.Enums;
 using Compresion_RAR.Views;
 
 namespace Compresion_RAR.Helpers

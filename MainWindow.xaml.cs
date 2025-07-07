@@ -1,17 +1,20 @@
 ﻿using Compresion_RAR.Helpers;
-using Compresion_RAR.Services;
+using Compresion_RAR.Enums;
 using Compresion_RAR.Views;
 using Microsoft.Win32;
 using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Diagnostics;
 
 namespace Compresion_RAR
 {
     public partial class MainWindow : Window
     {
         public Algorithm SelectedAlgorithm { get; private set; }
+        private string _password = string.Empty;
+
 
         public MainWindow()
         {
@@ -20,7 +23,8 @@ namespace Compresion_RAR
         // File Section : Compress and Decompress File .
         private void FileSectionButton_Click(object sender, RoutedEventArgs e)
         {
-            FileSectionWindow fileWindow = new FileSectionWindow(GetSelectedAlgorithm())
+            StorePassword();
+            FileSectionWindow fileWindow = new FileSectionWindow(GetSelectedAlgorithm() , _password)
             {
                 Owner = this
             };
@@ -30,7 +34,8 @@ namespace Compresion_RAR
         // Files Section : Compress Multi Files and Extract one .
         private void FilesSectionButton_Click(object sender, RoutedEventArgs e)
         {
-            FilesSectionWindow fileWindow = new FilesSectionWindow(GetSelectedAlgorithm())
+            StorePassword();
+            FilesSectionWindow fileWindow = new FilesSectionWindow(GetSelectedAlgorithm() , _password)
             {
                 Owner = this
             };
@@ -40,6 +45,8 @@ namespace Compresion_RAR
         // Compress Folder .
         private async void FolderCompressionButton_Click(object sender, RoutedEventArgs e)
         {
+            StorePassword();
+            SelectedAlgorithm = GetSelectedAlgorithm();
             System.Windows.Forms.FolderBrowserDialog folderDialog = new System.Windows.Forms.FolderBrowserDialog();   
             if (folderDialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
             {
@@ -53,10 +60,13 @@ namespace Compresion_RAR
             SaveFileDialog saveDlg = new SaveFileDialog
             {
                 Title = "Save Compressed Folder As",
-                FileName = folderName + ".mhar",
-                Filter = "Archive Files|*.mhar"
+                FileName = folderName + (SelectedAlgorithm == Algorithm.HUFFMAN ? ".mhar" : ".msfr"),
+                Filter = SelectedAlgorithm == Algorithm.HUFFMAN ? "MyArchive|*.mhar" : "MyArchive|*.msfr"
             };
-            if (saveDlg.ShowDialog(this) != true) return;
+            if (saveDlg.ShowDialog(this) != true)
+            {
+                return;
+            }
 
             string outputPath = saveDlg.FileName;
 
@@ -95,6 +105,25 @@ namespace Compresion_RAR
         private Algorithm GetSelectedAlgorithm()
         {
             return HuffmanRadioButton.IsChecked == true ? Algorithm.HUFFMAN : Algorithm.SHANNON_FANO;
+        }
+
+        private void PasswordCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            PasswordBox.IsEnabled = true;
+        }
+
+        private void PasswordCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            PasswordBox.IsEnabled = false;
+            _password = string.Empty;
+        }
+
+        private void StorePassword()
+        {
+            if (PasswordBox.IsEnabled && !string.IsNullOrEmpty(PasswordBox.Password))
+            {
+                _password = PasswordBox.Password;
+            }
         }
     }
 }

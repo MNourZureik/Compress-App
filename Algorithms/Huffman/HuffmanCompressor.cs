@@ -69,6 +69,7 @@ namespace Compresion_RAR.Algorithms
             }
         }
 
+        // Asynchronously build frequency table with parallel processing
         private static Dictionary<byte, int> BuildFrequencyTable(byte[] data)
         {
             Dictionary<byte, int> frequencyTable = new Dictionary<byte, int>();
@@ -88,6 +89,7 @@ namespace Compresion_RAR.Algorithms
 
             return frequencyTable;
         }
+
 
         private static async Task<HuffmanNode> BuildHuffmanTree(Dictionary<byte, int> frequencyTable, ProgressWindow pw = null, CancellationToken ct = default)
         {
@@ -195,7 +197,7 @@ namespace Compresion_RAR.Algorithms
                     writer.Write(b);
                 }
             }
-        }
+        }  
         
         private static async Task<byte[]> DecompressData(byte[] compressedData, int padLength, HuffmanNode huffmanTree , ProgressWindow pw, CancellationToken ct = default)
         {
